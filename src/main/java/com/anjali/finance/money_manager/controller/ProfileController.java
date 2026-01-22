@@ -16,11 +16,27 @@ public class ProfileController {
     private final ProfileService profileService;
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<ProfileDTO>> register(@RequestBody ProfileDTO profileDTO){
+    public ResponseEntity<ProfileDTO> register(@RequestBody ProfileDTO profileDTO){
 
         ProfileDTO profileDTOSaved = profileService.registerProfile(profileDTO);
         return ResponseEntity.status(HttpStatus.CREATED).
-                body(new ApiResponse<>(true,"Profile Created",profileDTOSaved));
+                body(profileDTOSaved);
+
+    }
+
+
+    @GetMapping("/activate")
+    public ResponseEntity<String> activateProfile(@RequestParam String token){
+
+        boolean isActivated = profileService.activateProfile(token);
+
+        if(isActivated){
+            return ResponseEntity.status(HttpStatus.OK).
+                    body("Profile Activated Successfully");
+        }else{
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Activation Token not found");
+        }
+
 
     }
 
