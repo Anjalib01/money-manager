@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -25,6 +26,8 @@ public class ProfileService {
 
     private final ApplicationEventPublisher eventPublisher;
 
+    private final PasswordEncoder passwordEncoder;
+
     @Transactional
     public ProfileDTO registerProfile(ProfileDTO profileDTO){
 
@@ -32,6 +35,7 @@ public class ProfileService {
 
         ProfileEntity profileEntity = modelMapper.map(profileDTO, ProfileEntity.class);
         profileEntity.setActivationToken(UUID.randomUUID().toString());
+        profileEntity.setPassword(passwordEncoder.encode(profileEntity.getPassword()));
         profileEntity = profileRepository.save(profileEntity);
 
         log.info("User registered successfully userId={}", profileEntity.getId());
