@@ -1,8 +1,9 @@
 package com.anjali.finance.money_manager.controller;
 
+import com.anjali.finance.money_manager.dto.LoginRequestDTO;
+import com.anjali.finance.money_manager.dto.LoginResponseDTO;
 import com.anjali.finance.money_manager.dto.ProfileDTO;
 import com.anjali.finance.money_manager.service.ProfileService;
-import com.anjali.finance.money_manager.util.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -37,6 +38,13 @@ public class ProfileController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Activation Token not found");
         }
 
+    }
+
+    @GetMapping("/login")
+    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO loginRequestDTO){
+        LoginResponseDTO loginResponseDTO = profileService.login(loginRequestDTO);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(loginResponseDTO);
 
     }
 

@@ -25,6 +25,7 @@ public class UserRegisteredEventListener {
         try {
             emailService.sendMail(profile.getEmail(), "Activate your account - moneymanager",
                     "http://localhost:8080/api/v1/profile/activate?token=" + profile.getActivationToken());
+
         } catch (Exception e) {
             log.error("Email failed for userId={}", profile.getId(), e);
         }
