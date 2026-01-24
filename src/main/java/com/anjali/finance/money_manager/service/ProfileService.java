@@ -13,8 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -127,7 +125,8 @@ public class ProfileService {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(email, password)
             );
-        } catch (BadCredentialsException ex) {
+        } catch (Exception ex) {
+            log.error("Exception encountered",ex);
             log.warn("Invalid password attempt email={}", email);
             return new LoginResponseDTO(null, "Invalid password");
         }
@@ -135,6 +134,12 @@ public class ProfileService {
         String token = jwtService.generateToken(email);
         log.info("User logged in successfully email={}", email);
         return new LoginResponseDTO(token, "Login successful");
+    }
+
+    public ProfileEntity getCurrentProfile(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return profileRepository.findByEmail(authentication.getName())
+                .orElseThrow(()->new UsernameNotFoundException("Profile not found with email: "+ authentication.getName()));
     }
 
 
