@@ -1,0 +1,93 @@
+package com.anjali.finance.money_manager.service;
+
+import com.anjali.finance.money_manager.dto.IncomeDTO;
+import com.anjali.finance.money_manager.entity.Category;
+import com.anjali.finance.money_manager.entity.Income;
+import com.anjali.finance.money_manager.entity.ProfileEntity;
+import com.anjali.finance.money_manager.repo.CategoryRepository;
+import com.anjali.finance.money_manager.repo.IncomeRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class IncomeService {
+
+    private final CategoryService categoryService;
+    private final IncomeRepository incomeRepository;
+    private final ProfileService profileService;
+    private final CategoryRepository categoryRepository;
+
+    public IncomeDTO addIncome(IncomeDTO incomeDTO){
+        ProfileEntity currentProfile = profileService.getCurrentProfile();
+        Category category = categoryRepository.findByIdAndProfileId(incomeDTO.getCategoryId(), currentProfile.getId())
+                .orElseThrow(()-> new RuntimeException("Category not found"));
+
+        Income income = toEntity(incomeDTO, currentProfile, category);
+        income = incomeRepository.save(income);
+
+        log.info("Income added id={} for profileId={}", income.getId(), currentProfile.getId());
+
+        return toDTO(income);
+    }
+
+    public List<IncomeDTO> getCurrentMonthExpenseForCurrentUser(){
+        ProfileEntity currentProfile = profileService.getCurrentProfile();
+
+        LocalDate now = LocalDate.now();
+        LocalDate startDate = now.withDayOfMonth(1);
+        LocalDate endDate = now.withDayOfMonth(now.lengthOfMonth());
+
+        List<Income> list = incomeRepository.findByProfileIdAndDateBetween(
+                currentProfile.getId(), startDate, endDate
+        );
+
+        log.info("Fetched {} income records for profileId={}", list.size(), currentProfile.getId());
+
+        return list.stream().map(this::toDTO).toList();
+    }
+
+    public void deleteIncome(Long incomeId){
+        ProfileEntity currentProfile = profileService.getCurrentProfile();
+        Income income = incomeRepository.findById(incomeId)
+                .orElseThrow(()->new RuntimeException("Income not found"));
+
+        if(!income.getProfile().getId().equals(currentProfile.getId())){
+            throw  new RuntimeException("Unauthorize to delete this expense");
+        }
+
+        incomeRepository.delete(income);
+        log.info("Deleted income id={} for profileId={}", incomeId, currentProfile.getId());
+    }
+
+    private Income toEntity(IncomeDTO incomeDTO, ProfileEntity profile, Category category){
+        return Income.builder()
+                .name(incomeDTO.getName())
+                .icon(incomeDTO.getIcon())
+                .amount(incomeDTO.getAmount())
+                .date(incomeDTO.getDate())
+                .profile(profile)
+                .category(category)
+                .build();
+
+    }
+
+    private IncomeDTO toDTO(Income entity){
+        return IncomeDTO.builder()
+                .id(entity.getId())
+                .name(entity.getName())
+                .icon(entity.getIcon())
+                .categoryId(entity.getCategory() != null ? entity.getCategory().getId() : null)
+                .categoryName(entity.getCategory()!= null ? entity.getName() : "N?A")
+                .amount(entity.getAmount())
+                .date(entity.getDate())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .build();
+    }
+}
