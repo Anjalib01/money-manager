@@ -46,3 +46,7 @@ logging:
     com.money-manager: DEBUG
   Pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+jwt:
+  secret:
+    key: ${SECRET_KEY}
