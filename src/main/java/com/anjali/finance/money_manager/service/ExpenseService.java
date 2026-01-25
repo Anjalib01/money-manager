@@ -1,6 +1,7 @@
 package com.anjali.finance.money_manager.service;
 
 import com.anjali.finance.money_manager.dto.ExpenseDTO;
+import com.anjali.finance.money_manager.dto.FilterDTO;
 import com.anjali.finance.money_manager.entity.Category;
 import com.anjali.finance.money_manager.entity.Expense;
 import com.anjali.finance.money_manager.entity.ProfileEntity;
@@ -8,11 +9,13 @@ import com.anjali.finance.money_manager.repo.CategoryRepository;
 import com.anjali.finance.money_manager.repo.ExpenseRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -73,6 +76,32 @@ public class ExpenseService {
         ProfileEntity currentProfile = profileService.getCurrentProfile();
         BigDecimal totalExpenseByProfileId = expenseRepository.findTotalExpenseByProfileId(currentProfile.getId());
         return totalExpenseByProfileId != null ? totalExpenseByProfileId : BigDecimal.ZERO;
+    }
+
+    public List<ExpenseDTO> filterExpenses(FilterDTO filterDTO){
+        ProfileEntity currentProfile = profileService.getCurrentProfile();
+
+        LocalDate startDate = Optional.ofNullable(filterDTO.getStarDate())
+                .orElse(LocalDate.MIN);
+
+        LocalDate endDate = Optional.ofNullable(filterDTO.getEndDate())
+                .orElse(LocalDate.now());
+
+        String keyword = Optional.ofNullable(filterDTO.getKeyword())
+                .orElse("");
+
+        String sortField = Optional.ofNullable(filterDTO.getSortField())
+                .orElse("date");
+
+        Sort.Direction direction = "desc".equalsIgnoreCase(filterDTO.getSortOrder())
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+
+        Sort sort = Sort.by(direction, sortField);
+
+        List<Expense> filteredExpenseList = expenseRepository.findByProfileIdAndDateBetweenAndNameContainingIgnoreCase(
+                currentProfile.getId(), startDate, endDate, keyword, sort);
+        return filteredExpenseList.stream().map(this::toDTO).toList();
     }
 
     private Expense toEntity(ExpenseDTO expenseDTO, ProfileEntity profile, Category category){
