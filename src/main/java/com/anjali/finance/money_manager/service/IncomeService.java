@@ -1,7 +1,9 @@
 package com.anjali.finance.money_manager.service;
 
+import com.anjali.finance.money_manager.dto.ExpenseDTO;
 import com.anjali.finance.money_manager.dto.IncomeDTO;
 import com.anjali.finance.money_manager.entity.Category;
+import com.anjali.finance.money_manager.entity.Expense;
 import com.anjali.finance.money_manager.entity.Income;
 import com.anjali.finance.money_manager.entity.ProfileEntity;
 import com.anjali.finance.money_manager.repo.CategoryRepository;
@@ -10,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -63,6 +66,18 @@ public class IncomeService {
 
         incomeRepository.delete(income);
         log.info("Deleted income id={} for profileId={}", incomeId, currentProfile.getId());
+    }
+
+    public List<IncomeDTO> getLatest5ExpensesForCurrentUser(){
+        ProfileEntity currentProfile = profileService.getCurrentProfile();
+        List<Income> topExpenseList = incomeRepository.findTop5ByProfileIdOrderByDateDesc(currentProfile.getId());
+        return topExpenseList.stream().map(this::toDTO).toList();
+    }
+
+    public BigDecimal getTotalIncomeForCurrentUser(){
+        ProfileEntity currentProfile = profileService.getCurrentProfile();
+        BigDecimal totalExpenseByProfileId = incomeRepository.findTotalExpenseByProfileId(currentProfile.getId());
+        return totalExpenseByProfileId != null ? totalExpenseByProfileId : BigDecimal.ZERO;
     }
 
     private Income toEntity(IncomeDTO incomeDTO, ProfileEntity profile, Category category){

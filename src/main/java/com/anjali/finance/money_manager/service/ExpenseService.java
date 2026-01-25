@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -60,6 +61,18 @@ public class ExpenseService {
         }
         expenseRepository.delete(expense);
         log.info("Deleted expense id={} for profileId={}", expenseId, currentProfile.getId());
+    }
+
+    public List<ExpenseDTO> getLatest5ExpensesForCurrentUser(){
+        ProfileEntity currentProfile = profileService.getCurrentProfile();
+        List<Expense> topExpenseList = expenseRepository.findTop5ByProfileIdOrderByDateDesc(currentProfile.getId());
+        return topExpenseList.stream().map(this::toDTO).toList();
+    }
+
+    public BigDecimal getTotalExpenseForCurrentUser(){
+        ProfileEntity currentProfile = profileService.getCurrentProfile();
+        BigDecimal totalExpenseByProfileId = expenseRepository.findTotalExpenseByProfileId(currentProfile.getId());
+        return totalExpenseByProfileId != null ? totalExpenseByProfileId : BigDecimal.ZERO;
     }
 
     private Expense toEntity(ExpenseDTO expenseDTO, ProfileEntity profile, Category category){
