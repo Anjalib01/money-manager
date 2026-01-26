@@ -1,10 +1,12 @@
 package com.anjali.finance.money_manager.service;
 
+import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -20,11 +22,13 @@ public class EmailService {
     public void sendMail(String to, String subject, String body){
 
         try{
-            SimpleMailMessage message= new SimpleMailMessage();
-            message.setTo(to);
-            message.setFrom(fromMail);
-            message.setText(body);
-            message.setSubject(subject);
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setTo(to);
+            helper.setFrom(fromMail);
+            helper.setSubject(subject);
+            helper.setText(body, true);
 
             mailSender.send(message);
 
