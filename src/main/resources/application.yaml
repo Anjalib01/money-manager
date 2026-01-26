@@ -50,3 +50,8 @@ logging:
 jwt:
   secret:
     key: ${SECRET_KEY}
+
+money:
+  manager:
+    frontend:
+      url: http://localhost:5723

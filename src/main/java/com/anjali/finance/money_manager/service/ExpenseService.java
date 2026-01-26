@@ -104,6 +104,12 @@ public class ExpenseService {
         return filteredExpenseList.stream().map(this::toDTO).toList();
     }
 
+    //Notification
+    public List<ExpenseDTO> getExpenseForUserOnDate(Long profileId ,LocalDate date){
+        List<Expense> list = expenseRepository.findByProfileIdAndDate(profileId, date);
+        return list.stream().map(this::toDTO).toList();
+    }
+
     private Expense toEntity(ExpenseDTO expenseDTO, ProfileEntity profile, Category category){
         return Expense.builder()
                 .name(expenseDTO.getName())
