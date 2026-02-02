@@ -36,7 +36,7 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)))
 
                 .authorizeHttpRequests(auth ->
-                        auth.requestMatchers("/profile/status", "/profile/health", "/profile/register", "/profile/login", "/profile/activate").permitAll()
+                        auth.requestMatchers("/status", "/health", "/profile/register", "/profile/login", "/profile/activate").permitAll()
                                 .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider())
 
